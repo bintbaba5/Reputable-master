@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "265859529644",
+    "project_id": "reputable-187a5",
+    "storage_bucket": "reputable-187a5.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:265859529644:android:e344ebdc4f1c494d9f9809",
+        "android_client_info": {
+          "package_name": "com.universalsystem.reputable"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "265859529644-gnuffcq45123rqf8tblarls0f2j0ddml.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBen6_v-_f8b1dew86uGmJopq0dEbfVoq8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "265859529644-gnuffcq45123rqf8tblarls0f2j0ddml.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "265859529644-vc4c2bk6nqkdcgkgam2fhj9ad6g75f2m.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.universalsystem.reputable"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

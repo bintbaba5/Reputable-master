@@ -1,0 +1,1400 @@
+	const roomName = JSON.parse(
+				document.getElementById("json-roomname").textContent
+			);
+
+			const user_id = JSON.parse(
+				document.getElementById("json-user_id").textContent
+			);
+			const recipient_id = JSON.parse(
+				document.getElementById("json-recipient_id").textContent
+			);
+			const chatroom = document.getElementById("json-chatroom");
+			{% comment %} console.log(document.getElementById("json-chatroom")) {% endcomment %}
+			const sender = document.getElementById("json-user");
+			const recipient = document.getElementById("json-recipient");
+
+			const chatSocket = new WebSocket(
+				"ws://" +
+					window.location.host +
+					"/ws/" +
+					user_id +
+					"/" +
+					recipient_id +
+					"/" +
+					roomName +
+					"/"
+			);
+
+			chatSocket.onmessage = function (e) {
+				const data = JSON.parse(e.data);
+
+				if (data.body) {
+					document.querySelector("#chat-messages").innerHTML +=
+						"<b>" + data.sender_name + "</b>: " + data.body + "<br>";
+				} else {
+					alert("The message was empty!");
+				}
+			};
+
+			document.querySelector("#chat-message-input").focus();
+			document.querySelector("#chat-message-input").onkeyup = function (e) {
+				if (e.keyCode === 13) {
+					document.querySelector("#chat-message-submit").click();
+				}
+			};
+
+			document.querySelector("#chat-message-submit").onclick = function (e) {
+				const messageInputDom = document.querySelector("#chat-message-input");
+				const message = messageInputDom.value;
+				const chatroom = document.getElementById("json-chatroom");
+				const sender = document.getElementById("json-user");
+				const recipient = document.getElementById("json-recipient");
+				const roomName = JSON.parse(document.getElementById("json-roomname").textContent);
+				const user_id = JSON.parse(document.getElementById("json-user_id").textContent);
+				const recipient_id = JSON.parse(document.getElementById("json-recipient_id").textContent);
+				const username = JSON.parse(document.getElementById("json-username").textContent);
+
+				const data = {}
+				data['body']=message
+				data['chatroom']=roomName
+				data['sender']=user_id
+				data['sender_name']=`${username.user.first_name} ${username.user.last_name}`
+				data['recipient']=recipient_id
+
+				console.log(data)
+
+				chatSocket.send(
+					JSON.stringify(
+						data
+					)
+				);
+
+				messageInputDom.value = "";
+			};
+	hello there
+	"infoPlist": {
+				"UIBackgroundModes": {
+					"content-available": 1
+				}
+			}
+			
+	function setSelectCategoryByName(name) {
+		let description = [];
+		let subCategoryDescription = subCategory?.map((item) => {
+			if (item.title == name) {
+				description = [item.description];
+			}
+		});
+		let subCategoryTitle = subCategory?.map((item) => {
+			return item.title;
+		});
+
+		let category = subCategoryTitle.filter((a) => a == name);
+
+		setSelectedCategory(category[0]);
+		setSelectedDescription(description[0]);
+	}
+
+	function personalResult() {
+		let subCategoryColor = subCategory?.map((item) => {
+			return item.color;
+		});
+		let subCategoryTitle = subCategory?.map((item) => {
+			return item.title;
+		});
+		return (
+			<View style={{ flexDirection: "row", height: 580 }}>
+				<ViewShot
+					ref={personalRef}
+					options={{
+						fileName: "personal Feedback",
+						format: "jpg",
+						quality: 1.0,
+					}}
+					style={{ backgroundColor: COLORS.primary }}
+				>
+					<View>
+						<Text style={styles.title}>Self Assessment</Text>
+					</View>
+					<View
+						style={{
+							paddingTop: 10,
+							flexDirection: "row",
+							flexWrap: "wrap",
+							alignSelf: "center",
+							justifyContent: "space-evenly",
+							width: "90%",
+						}}
+					>
+						{subCategory.map((item) => (
+							<View
+								key={item.id}
+								style={{ flexDirection: "row", width: "39%", paddingBottom: 8 }}
+							>
+								<View
+									style={{
+										height: 20,
+										width: 20,
+										backgroundColor: item.color,
+										alignItems: "center",
+										justifyContent: "space-between",
+										borderRadius: 10,
+									}}
+								/>
+								<Text
+									style={{
+										color: COLORS.white,
+										fontSize: 16,
+										fontWeight: "500",
+									}}
+								>
+									{" "}
+									{item.title}
+								</Text>
+							</View>
+						))}
+					</View>
+					<View style={{ height: 400 }}>
+						<Svg>
+							<VictoryPie
+								animate={{
+									duration: 2000,
+									easing: "cubic",
+								}}
+								endAngle={endAngle}
+								padAngle={({ datum }) => datum.y}
+								innerRadius={100}
+								colorScale={subCategoryColor}
+								data={FeedbackData?.Personal?.Average}
+								labels={FeedbackData?.Personal?.Percentage}
+								radius={(props) =>
+									selectedCategory &&
+									selectedCategory == subCategoryTitle[props.index]
+										? 480 * 0.4
+										: 465 * 0.4 - 10
+								}
+								labelRadius={({ innerRadius }) =>
+									(520 * 0.4 + innerRadius) / 2.5
+								}
+								width={410}
+								height={400}
+								events={[
+									{
+										target: "data",
+										eventHandlers: {
+											onPress: () => {
+												return [
+													{
+														target: "labels",
+														mutation: (props) => {
+															let categoryName = subCategoryTitle[props.index];
+															setSelectCategoryByName(categoryName);
+														},
+													},
+												];
+											},
+										},
+									},
+								]}
+								style={{
+									labels: { fill: "white", ...FONTS.body3 },
+								}}
+							/>
+						</Svg>
+						<View style={{ position: "absolute", top: "42%", left: "42%" }}>
+							<Text
+								style={{
+									...FONTS.h1,
+									color: COLORS.white,
+									textAlign: "center",
+								}}
+							>
+								{FeedbackData?.Personal?.FeedbackCount === 0 ? 0 : "Your"}
+							</Text>
+							<Text
+								style={{
+									...FONTS.body3,
+									color: COLORS.white,
+									textAlign: "center",
+								}}
+							>
+								Feedback
+							</Text>
+						</View>
+					</View>
+				</ViewShot>
+				<View
+					style={{
+						position: "absolute",
+						right: 10,
+						bottom: 45,
+						alignItems: "center",
+						justifyContent: "center",
+					}}
+				>
+					{/* <TouchableOpacity
+						style={{
+							width: 35,
+							height: 35,
+							alignItems: "center",
+							justifyContent: "center",
+							paddingBottom: 20,
+						}}
+						onPress={() => shareResultImage(personalRef)}
+					>
+						<Image
+							source={{
+								uri: "https://uxwing.com/wp-content/themes/uxwing/download/web-app-development/export-share-icon.png",
+							}}
+							style={{ height: 35, width: 35, tintColor: COLORS.white }}
+							resizeMode="contain"
+						/>
+					</TouchableOpacity> */}
+					<TouchableOpacity
+						onPress={() =>
+							navigation.navigate("FeedbackLogs", {
+								logs: FeedbackData?.Personal?.FeedbackLog,
+								type: "Personal",
+							})
+						}
+						style={{
+							width: 50,
+							height: 50,
+							alignItems: "center",
+							justifyContent: "center",
+						}}
+					>
+						<Icon name="history" size={35} color={COLORS.white} />
+						{/* <Text
+									style={{
+										fontSize: 16,
+										color: COLORS.white,
+										paddingLeft: 10,
+										paddingRight: 10,
+									}}
+								>
+									Logs
+								</Text> */}
+					</TouchableOpacity>
+				</View>
+				<View
+					style={{
+						position: "absolute",
+						top: "92%",
+						left: "5%",
+						right: 0,
+					}}
+				>
+					<View style={{ flexDirection: "row" }}>
+						<Text
+							style={{
+								...FONTS.body3,
+								color: COLORS.white,
+							}}
+						>
+							{selectedDescription}
+						</Text>
+					</View>
+					<View
+						style={{ flexDirection: "row", justifyContent: "space-between" }}
+					>
+						<View style={{ flexDirection: "row", marginBottom: 10 }}>
+							<Icon name="information-variant" size={25} color={COLORS.white} />
+							<Text
+								style={{
+									fontSize: 16,
+									color: COLORS.white,
+									// padding: 10,
+								}}
+							>
+								Click the circle for description
+							</Text>
+						</View>
+					</View>
+				</View>
+			</View>
+		);
+	}
+
+	function OthersResults() {
+		let subCategoryColor = subCategory?.map((item) => {
+			return item.color;
+		});
+		let subCategoryTitle = subCategory?.map((item) => {
+			return item.title;
+		});
+		return (
+			<View style={{ flexDirection: "row", height: 580 }}>
+				{/* <Svg> */}
+				<ViewShot
+					ref={othersRef}
+					options={{ fileName: "Other Feedback", format: "jpg", quality: 0.9 }}
+					style={{ backgroundColor: COLORS.primary }}
+				>
+					<View>
+						<Text style={styles.title}>Others Feedback</Text>
+					</View>
+					<View
+						style={{
+							paddingTop: 10,
+							flexDirection: "row",
+							flexWrap: "wrap",
+							alignSelf: "center",
+							justifyContent: "space-evenly",
+							width: "90%",
+						}}
+					>
+						{subCategory.map((item) => (
+							<View
+								key={item.id}
+								style={{ flexDirection: "row", width: "39%", paddingBottom: 8 }}
+							>
+								<View
+									style={{
+										height: 20,
+										width: 20,
+										backgroundColor: item.color,
+										alignItems: "center",
+										justifyContent: "space-between",
+										borderRadius: 10,
+									}}
+								/>
+								<Text
+									style={{
+										color: COLORS.white,
+										fontSize: 16,
+										fontWeight: "500",
+									}}
+								>
+									{" "}
+									{item.title}
+								</Text>
+							</View>
+						))}
+					</View>
+					<View style={{ height: 400 }}>
+						<VictoryPie
+							animate={{
+								duration: 2000,
+								easing: "sin",
+							}}
+							endAngle={endAngle}
+							padAngle={({ datum }) => datum.y}
+							innerRadius={100}
+							colorScale={subCategoryColor}
+							data={FeedbackData?.Others?.Average}
+							labels={FeedbackData?.Others?.Percentage}
+							width={410}
+							height={400}
+							radius={(props) =>
+								selectedCategory &&
+								selectedCategory == subCategoryTitle[props.index]
+									? 480 * 0.4
+									: 465 * 0.4 - 10
+							}
+							labelRadius={({ innerRadius }) => (520 * 0.4 + innerRadius) / 2.5}
+							events={[
+								{
+									target: "data",
+									eventHandlers: {
+										onPress: () => {
+											return [
+												{
+													target: "labels",
+													mutation: (props) => {
+														let categoryName = subCategoryTitle[props.index];
+														setSelectCategoryByName(categoryName);
+													},
+												},
+											];
+										},
+									},
+								},
+							]}
+							style={{
+								labels: { fill: "white", ...FONTS.body3 },
+							}}
+						/>
+						{/* </Svg> */}
+						<View style={{ position: "absolute", top: "42%", left: "42%" }}>
+							<Text
+								style={{
+									...FONTS.h1,
+									color: COLORS.white,
+									textAlign: "center",
+								}}
+							>
+								{FeedbackData?.Others?.FeedbackCount}
+							</Text>
+							<Text
+								style={{
+									...FONTS.body3,
+									color: COLORS.white,
+									textAlign: "center",
+								}}
+							>
+								Feedback
+							</Text>
+						</View>
+					</View>
+				</ViewShot>
+				<View
+					style={{
+						position: "absolute",
+						right: 10,
+						bottom: 60,
+						alignItems: "center",
+						justifyContent: "center",
+					}}
+				>
+					{/* <TouchableOpacity
+						style={{
+							width: 35,
+							height: 35,
+							alignItems: "center",
+							justifyContent: "center",
+							paddingBottom: 20,
+						}}
+						onPress={() => shareResultImage(othersRef)}
+					>
+						<Image
+							source={{
+								uri: "https://uxwing.com/wp-content/themes/uxwing/download/web-app-development/export-share-icon.png",
+							}}
+							style={{ height: 35, width: 35, tintColor: COLORS.white }}
+							resizeMode="contain"
+						/>
+					</TouchableOpacity> */}
+					<TouchableOpacity
+						onPress={() =>
+							navigation.navigate("FeedbackLogs", {
+								logs: FeedbackData?.Others?.FeedbackLog,
+								type: "Others",
+							})
+						}
+						style={{
+							width: 50,
+							height: 50,
+							alignItems: "center",
+							justifyContent: "center",
+						}}
+					>
+						<Icon name="history" size={35} color={COLORS.white} />
+						{/* <Text
+									style={{
+										fontSize: 16,
+										color: COLORS.white,
+										paddingLeft: 10,
+										paddingRight: 10,
+									}}
+								>
+									Logs
+								</Text> */}
+					</TouchableOpacity>
+				</View>
+				<View
+					style={{ position: "absolute", top: "92%", left: "5%", right: 0 }}
+				>
+					<View style={{ flexDirection: "row" }}>
+						<Text
+							style={{
+								...FONTS.body3,
+								color: COLORS.white,
+							}}
+						>
+							{selectedDescription}
+						</Text>
+					</View>
+					<View
+						style={{ flexDirection: "row", justifyContent: "space-between" }}
+					>
+						<View style={{ flexDirection: "row", marginBottom: 10 }}>
+							<Icon name="information-variant" size={25} color={COLORS.white} />
+							<Text
+								style={{
+									fontSize: 16,
+									color: COLORS.white,
+									// padding: 10,
+								}}
+							>
+								Click the circle for description
+							</Text>
+						</View>
+					</View>
+				</View>
+			</View>
+		);
+	}
+
+	function differentialCatagory(personal, other) {
+		let subCategoryTitle = subCategory?.map((item) => {
+			return item.title;
+		});
+		let subtractedFromPersonal = personal.map(function (item, index) {
+			return item - other[index];
+		});
+		let subtractedFromOthers = other.map(function (item, index) {
+			return item - personal[index];
+		});
+
+		let maxPersonal = Math.max(...subtractedFromPersonal);
+		let maxOthers = Math.max(...subtractedFromOthers);
+		if (maxPersonal >= maxOthers) {
+			const index = subtractedFromPersonal.indexOf(maxPersonal);
+			let result = `higher on ${subCategoryTitle[index]}`;
+			return result;
+		} else {
+			const index = subtractedFromOthers.indexOf(maxOthers);
+			let result = `lower on ${subCategoryTitle[index]}`;
+			return result;
+		}
+	}
+
+	function calculatedAlign(calculatedDifference) {
+		if (calculatedDifference <= 20) {
+			let result = `strongly aligned`;
+			return result;
+		} else if (calculatedDifference <= 50) {
+			let result = `somehow aligned`;
+			return result;
+		} else if (calculatedDifference > 50) {
+			let result = `not aligned`;
+			return result;
+		} else {
+			let result = `not aligned`;
+			return result;
+		}
+	}
+
+	function differentialAlign(personal, other) {
+		let subtractedFromPersonal = personal.map(function (item, index) {
+			return item - other[index];
+		});
+		let subtractedFromOthers = other.map(function (item, index) {
+			return item - personal[index];
+		});
+
+		let maxPersonal = Math.max(...subtractedFromPersonal);
+		let maxOthers = Math.max(...subtractedFromOthers);
+		if (maxPersonal >= maxOthers) {
+			let calculatedDifference = maxPersonal - maxOthers;
+			let result = calculatedAlign(calculatedDifference);
+			return result;
+		} else {
+			let calculatedDifference = maxOthers - maxPersonal;
+			let result = calculatedAlign(calculatedDifference);
+			return result;
+		}
+	}
+
+	function deferetialResult() {
+		let Title = subCategory?.map((item) => {
+			return item.title;
+		});
+		return (
+			<>
+				<ViewShot
+					ref={differentialRef}
+					options={{
+						fileName: "diferetial Feedback",
+						format: "jpg",
+						quality: 0.9,
+					}}
+					style={{ backgroundColor: COLORS.primary }}
+				>
+					<VictoryChart
+						theme={VictoryTheme.grayscale}
+						// domainPadding={{ y: 10 }}
+
+						width={430}
+						height={400}
+						singleQuadrantDomainPadding={{ x: false }}
+						// scale={{ x: "linear" }}
+						// standalone={true}
+						domainPadding={{ x: 25 }}
+						// horizontal
+
+						// polar
+					>
+						<VictoryGroup
+							offset={25}
+							animate={{
+								duration: 1000,
+								onLoad: { duration: 700 },
+							}}
+							// categories={{
+							//   x: labels,
+							// }}
+							// labelComponent={<VictoryLabel angle={-90} textAnchor="end" />}
+							// colorScale={"qualitative"}
+							// domain={{ x: [1, 3], y: [1, 100] }}
+							// containerComponent={<VictoryContainer responsive={false} />}
+							horizontal
+						>
+							{FeedbackData?.Personal?.Average.length ? (
+								<VictoryBar
+									style={{
+										data: { fill: "brown", width: 20 },
+										labels: { fill: COLORS.white, fontSize: SIZES.body3 },
+									}}
+									data={FeedbackData?.Personal?.Average}
+									labels={Title}
+									labelComponent={<VictoryLabel dx={-130} />}
+								/>
+							) : null}
+							{FeedbackData?.Others?.Average.length ? (
+								<VictoryBar
+									style={{
+										data: { fill: "black", width: 20 },
+										labels: { fill: COLORS.white, fontSize: SIZES.body3 },
+									}}
+									data={FeedbackData?.Others?.Average}
+									labels={Title}
+									labelComponent={<VictoryLabel dx={-130} />}
+								/>
+							) : null}
+							<VictoryAxis
+								dependentAxis
+								// offsetX={70}
+								offsetY={50}
+								style={{
+									axis: { stroke: "transparent" },
+									ticks: { stroke: "transparent" },
+									tickLabels: { fill: "black" },
+								}}
+							/>
+
+							{/* <VictoryScatter data={PersonalAverage} /> */}
+						</VictoryGroup>
+					</VictoryChart>
+
+					<View
+						style={{
+							flexDirection: "row",
+							padding: SIZES.padding,
+							justifyContent: "space-between",
+							alignItems: "flex-end",
+
+							position: "absolute",
+							top: "0%",
+							// left: "10%",
+						}}
+					>
+						{/* Title */}
+						<View
+							style={{
+								flexDirection: "row",
+
+								paddingHorizontal: 30,
+							}}
+						>
+							<View
+								style={{
+									width: 24,
+									height: 24,
+									backgroundColor: COLORS.brown,
+									// opacity: 0.4,
+									borderRadius: 5,
+									marginRight: 15,
+								}}
+							></View>
+							<Text style={{ color: COLORS.white, ...FONTS.h3 }}>
+								Self Assessment
+							</Text>
+						</View>
+
+						<View
+							style={{
+								flexDirection: "row",
+							}}
+						>
+							<View
+								style={{
+									width: 24,
+									height: 24,
+									backgroundColor: COLORS.black,
+									// opacity: 0.4,
+									borderRadius: 5,
+									marginRight: 15,
+								}}
+							></View>
+							<Text style={{ color: COLORS.white, ...FONTS.h3 }}>
+								Others Feedback{" "}
+							</Text>
+						</View>
+					</View>
+					<View style={{ flexDirection: "row", position: "relative" }}>
+						{!FeedbackData?.Others?.Average.length &&
+						!FeedbackData?.Personal?.Average.length ? (
+							<Text
+								style={{
+									...FONTS.body3,
+									color: COLORS.white,
+									textAlign: "center",
+								}}
+							>
+								Sorry! You haven't take a questionnare or get a feedback for
+								differential result
+							</Text>
+						) : !FeedbackData?.Personal?.Average.length ? (
+							<Text
+								style={{
+									...FONTS.body3,
+									color: COLORS.white,
+									textAlign: "center",
+								}}
+							>
+								Sorry! You have to take a questionnare to get a differential
+								result
+							</Text>
+						) : !FeedbackData?.Others?.Average.length ? (
+							<Text
+								style={{
+									...FONTS.body3,
+									color: COLORS.white,
+									textAlign: "center",
+								}}
+							>
+								Sorry! You have to get a feedback to get a differential result
+							</Text>
+						) : (
+							<Text
+								style={{
+									...FONTS.body3,
+									color: COLORS.white,
+									textAlign: "center",
+								}}
+							>
+								Our algorithm shows that your self assessment versus other's
+								assessment of your personality{" "}
+								{differentialAlign(
+									FeedbackData?.Personal?.Average,
+									FeedbackData?.Personal?.Average
+								)}
+								. Differential analysis shows that you rate your self {}
+								{differentialCatagory(
+									FeedbackData?.Personal?.Average,
+									FeedbackData?.Personal?.Average
+								)}{" "}
+								than other's assessment.
+							</Text>
+						)}
+					</View>
+					<View
+						style={{
+							position: "absolute",
+							right: 10,
+							bottom: 80,
+							alignItems: "center",
+							justifyContent: "center",
+						}}
+					>
+						<TouchableOpacity
+							style={{
+								width: 35,
+								height: 35,
+								alignItems: "center",
+								justifyContent: "center",
+								paddingBottom: 20,
+							}}
+							onPress={() => setViewMode("share")}
+						>
+							<Image
+								source={{
+									uri: "https://uxwing.com/wp-content/themes/uxwing/download/web-app-development/export-share-icon.png",
+								}}
+								style={{ height: 35, width: 35, tintColor: COLORS.white }}
+								resizeMode="contain"
+							/>
+						</TouchableOpacity>
+					</View>
+				</ViewShot>
+			</>
+		);
+	}
+	
+	/////////////////////////////////////////////////////////////////////
+	 from app.json.update{
+		"checkAutomatically": "ON_ERROR_RECOVERY",
+	}
+	
+	// const [coolBlueScore, setCoolBlueScore] = useState();
+	// const [fieryRedScore, setFieryRedScore] = useState();
+	// const [sunshineYellowScore, setSunshineYellowScore] = useState();
+	// const [earthGreenScore, setEarthGreenScore] = useState();
+	// const [coolBluePercentage, setCoolBluePercentage] = useState();
+	// const [fieryRedPercentage, setFieryRedPercentage] = useState();
+	// const [sunshineYellowPercentage, setSunshineYellowPercentage] = useState();
+	// const [earthGreenPercentage, setEarthGreenPercentage] = useState();
+	// const [opennessScore, setOpennessScore] = useState();
+	// const [conscientiousnessScore, setConscientiousnessScore] = useState();
+	// const [extraversionScore, setExtraversionScore] = useState();
+	// const [agreeablenessScore, setAgreeablenessScore] = useState();
+	// const [neuroticismScore, setNeuroticismScore] = useState();
+	// const [opennessPercentage, setOpennessPercentage] = useState();
+	// const [conscientiousnessPercentage, setConscientiousnessPercentage] =
+	// 	useState();
+	// const [extraversionPercentage, setExtraversionPercentage] = useState();
+	// const [agreeablenessPercentage, setAgreeablenessPercentage] = useState();
+	// const [neuroticismPercentage, setNeuroticismPercentage] = useState();
+    // if (id === 1) {
+		// 	const correct = 4;
+		// 	let sumSubCategory = [];
+		// 	let AverageSubCategory = [];
+		// 	let percentageSubCategory = [];
+		// 	let subCategory = [];
+		// 	for (let i = 1; i <= correct + 1; i++) {
+		// 		let sliced = numAnswers.slice(correct * (i - 1), correct * i);
+		// 		console.log(sliced);
+		// 		subCategory = [...subCategory, sliced];
+		// 	}
+
+		// 	for (let i = 0; i < subCategory.length; i++) {
+		// 		let sum = sumTrait(subCategory[i]);
+		// 		sumSubCategory = [...sumSubCategory, sum];
+		// 	}
+
+		// 	let totalSumSubCategory = sumSubCategory.reduce((a, b) => a + b, 0);
+
+		// 	for (let i = 0; i < sumSubCategory.length; i++) {
+		// 		let average = averageTriat(sumSubCategory[i], correct);
+		// 		AverageSubCategory = [...AverageSubCategory, average];
+		// 		let percentage = percantageTrait(
+		// 			sumSubCategory[i],
+		// 			totalSumSubCategory
+		// 		);
+		// 		percentageSubCategory = [...percentageSubCategory, percentage];
+		// 	}
+
+		// 	setSubCategoryAverage(AverageSubCategory);
+		// 	setSubCategoryPercentage(percentageSubCategory);
+		// 	// const Openness = numAnswers.slice(0, correct);
+		// 	// const Conscientiousness = numAnswers.slice(correct, correct * 2);
+		// 	// const Extraversion = numAnswers.slice(correct * 2, correct * 3);
+		// 	// const Agreeableness = numAnswers.slice(correct * 3, correct * 4);
+		// 	// const Neuroticism = numAnswers.slice(correct * 4, numAnswers.length);
+
+		// 	// let sumOpenness = sumTrait(Openness);
+		// 	// let sumConscientiousness = sumTrait(Conscientiousness);
+		// 	// let sumExtraversion = sumTrait(Extraversion);
+		// 	// let sumAgreeableness = sumTrait(Agreeableness);
+		// 	// let sumNeuroticism = sumTrait(Neuroticism);
+
+		// 	// const totalSum =
+		// 	// 	sumOpenness +
+		// 	// 	sumConscientiousness +
+		// 	// 	sumExtraversion +
+		// 	// 	sumAgreeableness +
+		// 	// 	sumNeuroticism;
+
+		// 	// setOpennessScore(averageTriat(sumOpenness, correct));
+		// 	// setConscientiousnessScore(averageTriat(sumConscientiousness, correct));
+		// 	// setExtraversionScore(averageTriat(sumExtraversion, correct));
+		// 	// setAgreeablenessScore(averageTriat(sumAgreeableness, correct));
+		// 	// setNeuroticismScore(averageTriat(sumNeuroticism, correct));
+		// 	// setOpennessPercentage(percantageTrait(sumOpenness, totalSum));
+		// 	// setConscientiousnessPercentage(
+		// 	// 	percantageTrait(sumConscientiousness, totalSum)
+		// 	// );
+		// 	// setExtraversionPercentage(percantageTrait(sumExtraversion, totalSum));
+		// 	// setAgreeablenessPercentage(percantageTrait(sumAgreeableness, totalSum));
+		// 	// setNeuroticismPercentage(percantageTrait(sumNeuroticism, totalSum));
+
+		// 	// let Average_array = [
+		// 	// 	Average_Openness,
+		// 	// 	Average_Conscientiousness,
+		// 	// 	Average_Extraversion,
+		// 	// 	Average_Agreeableness,
+		// 	// 	Average_Neuroticism,
+		// 	// ];
+
+		// 	// const max = Math.max(...Average_array);
+		// 	// const index = Average_array.indexOf(max);
+		// 	// setResult(Personality_Traits[index]);
+		// } else if (id === 2) {
+		// 	const correct = question.length / 4;
+		// 	let sumSubCategory = [];
+		// 	let AverageSubCategory = [];
+		// 	let percentageSubCategory = [];
+		// 	let subCategory = [];
+		// 	for (let i = 1; i <= correct + 1; i++) {
+		// 		let sliced = numAnswers.slice(correct * (i - 1), correct * i);
+		// 		console.log(sliced);
+		// 		subCategory = [...subCategory, sliced];
+		// 	}
+
+		// 	for (let i = 0; i < subCategory.length; i++) {
+		// 		let sum = sumTrait(subCategory[i]);
+		// 		sumSubCategory = [...sumSubCategory, sum];
+		// 	}
+
+		// 	let totalSumSubCategory = sumSubCategory.reduce((a, b) => a + b, 0);
+
+		// 	for (let i = 0; i < sumSubCategory.length; i++) {
+		// 		let average = averageTriat(sumSubCategory[i], correct);
+		// 		AverageSubCategory = [...AverageSubCategory, average];
+		// 		let percentage = percantageTrait(
+		// 			sumSubCategory[i],
+		// 			totalSumSubCategory
+		// 		);
+		// 		percentageSubCategory = [...percentageSubCategory, percentage];
+		// 	}
+
+		// 	setSubCategoryAverage(AverageSubCategory);
+		// 	setSubCategoryPercentage(percentageSubCategory);
+		// 	// const Cool_Blue = numAnswers.slice(0, correct);
+		// 	// const Fiery_Red = numAnswers.slice(correct, correct * 2);
+		// 	// const Sunshine_Yellow = numAnswers.slice(correct * 2, correct * 3);
+		// 	// const Earth_Green = numAnswers.slice(correct * 3, numAnswers.length);
+
+		// 	// let sumCool_Blue = sumTrait(Cool_Blue);
+		// 	// let sumFiery_Red = sumTrait(Fiery_Red);
+		// 	// let sumSunshine_Yellow = sumTrait(Sunshine_Yellow);
+		// 	// let sumEarth_Green = sumTrait(Earth_Green);
+
+		// 	// const totalSum =
+		// 	// 	sumCool_Blue + sumFiery_Red + sumSunshine_Yellow + sumEarth_Green;
+
+		// 	// // Assign sum of score to triats
+		// 	// setCoolBlueScore(averageTriat(sumCool_Blue, correct));
+		// 	// setFieryRedScore(averageTriat(sumFiery_Red, correct));
+		// 	// setSunshineYellowScore(averageTriat(sumSunshine_Yellow, correct));
+		// 	// setEarthGreenScore(averageTriat(sumEarth_Green, correct));
+
+		// 	// // assign percentage of score to traits
+		// 	// setCoolBluePercentage(percantageTrait(sumCool_Blue, totalSum));
+		// 	// setFieryRedPercentage(percantageTrait(sumFiery_Red, totalSum));
+		// 	// setSunshineYellowPercentage(
+		// 	// 	percantageTrait(sumSunshine_Yellow, totalSum)
+		// 	// );
+		// 	// setEarthGreenPercentage(percantageTrait(sumEarth_Green, totalSum));
+		// }
+	};
+	// register Result
+
+
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	import { useEffect, useState, useContext } from "react";
+import {
+	View,
+	FlatList,
+	Text,
+	SafeAreaView,
+	StyleSheet,
+	TouchableOpacity,
+	StatusBar,
+	TextInput,
+	Image,
+	ActivityIndicator,
+} from "react-native";
+import { Button } from "react-native-paper";
+import { COLORS, SIZES, icons } from "../constants";
+import { Context } from "./../components/globalContext";
+function FriendsScreen({ navigation }) {
+	const globalContext = useContext(Context);
+	const { domain, userObj, users } = globalContext;
+	const [Friends, setFriends] = useState([]);
+	const [filteredFriends, setFilteredFriends] = useState([]);
+	const [search, setSearch] = useState("");
+	const [loading, setLoading] = useState(true);
+	// Fetch all user from Backend
+	useEffect(() => {
+		fetch(`${domain}/api/friend_list/${userObj?.user?.id}`)
+			.then((response) => response.json())
+			.then((json) => {
+				let FriendsData = [];
+				json.friends.map((item) => {
+					let friends = users.filter((a) => a.id == item);
+					FriendsData = [friends, ...FriendsData];
+				});
+				// console.log(FriendsData);
+				// console.log(json.friends);
+				setFriends(FriendsData);
+				setFilteredFriends(FriendsData);
+				setLoading(false);
+			})
+			.catch((error) => alert(error));
+		// .finally(setLoading(false));
+	}, []);
+
+	function renderNav() {
+		return (
+			<View
+				style={{
+					flexDirection: "row",
+					// paddingTop: 30,
+					justifyContent: "space-between",
+					alignItems: "flex-end",
+					paddingHorizontal: SIZES.padding,
+					// backgroundColor: "#77eed8",
+				}}
+			>
+				<TouchableOpacity
+					style={{ justifyContent: "center", width: 50 }}
+					onPress={() => navigation.goBack()}
+				>
+					<Image
+						source={icons.back_arrow}
+						style={{
+							width: 30,
+							height: 30,
+							tintColor: COLORS.white,
+						}}
+					/>
+				</TouchableOpacity>
+				<TouchableOpacity
+					style={{
+						justifyContent: "center",
+						alignItems: "flex-end",
+						width: 50,
+					}}
+					onPress={() => navigation.navigate("Home")}
+				>
+					<Image
+						source={icons.home}
+						style={{
+							width: 30,
+							height: 30,
+							tintColor: COLORS.white,
+						}}
+					/>
+				</TouchableOpacity>
+			</View>
+		);
+	}
+
+	const ItemViewFriends = ({ item }) => {
+		return (
+			<View>
+				<View
+					style={{
+						backgroundColor: "#A1E3D8",
+						padding: 15,
+						borderRadius: 10,
+						flexDirection: "row",
+						alignItems: "center",
+						justifyContent: "space-between",
+						marginBottom: 20,
+					}}
+				>
+					<View
+						style={{
+							flexDirection: "row",
+							alignItems: "center",
+							flexWrap: "wrap",
+						}}
+					>
+						<View
+							style={{
+								width: 24,
+								height: 24,
+								backgroundColor: COLORS.success,
+								opacity: 0.4,
+								borderRadius: 5,
+								marginRight: 15,
+							}}
+						></View>
+						<Text style={{ maxWidth: "80%", color: COLORS.black }}>
+							{item[0].first_name} {item[0].last_name}
+						</Text>
+					</View>
+
+					<Button
+						style={{
+							// width: 80,
+							// height: 12,
+							borderColor: COLORS.white,
+							borderWidth: 2,
+							borderRadius: 5,
+							backgroundColor: "#789395",
+						}}
+						onPress={() => {
+							navigation.navigate("Welcome", {
+								recieverId: item[0].id,
+								first_name: item[0].first_name,
+								last_name: item[0].last_name,
+							});
+						}}
+					>
+						<Text style={{ maxWidth: "80%", color: COLORS.white }}>
+							Give Feedback
+						</Text>
+					</Button>
+				</View>
+			</View>
+		);
+		// });
+	};
+
+	const ItemSeparatorView = () => {
+		return (
+			<View
+				style={{ height: 0.5, width: "100%", backgroundColor: "#c8c8c8" }}
+			></View>
+		);
+	};
+
+	const searchFilter = (text) => {
+		if (text) {
+			const newData = Friends.filter((item) => {
+				const fullName = `${item[0].first_name} ${item[0].last_name}`;
+				const itemData = fullName ? fullName : "";
+
+				const textData = text;
+				return itemData.indexOf(textData) > -1;
+			});
+			// console.log(newData);
+			setFilteredFriends(newData);
+			setSearch(text);
+		} else {
+			setFilteredFriends(Friends);
+			setSearch(text);
+		}
+	};
+
+	function renderSearch() {
+		return (
+			<TextInput
+				style={styles.textInputStyle}
+				value={search}
+				placeholder="Search Here"
+				underlineColorAndroid="transparent"
+				onChangeText={(text) => searchFilter(text)}
+			/>
+		);
+	}
+
+	function renderActivityIndicator() {
+		if (loading) {
+			return (
+				<View style={{ flex: 1, backgroundColor: "#197f7f" }}>
+					<ActivityIndicator
+						size="large"
+						loading={loading}
+						color={COLORS.white}
+					/>
+				</View>
+			);
+		}
+		return null;
+	}
+	return (
+		<SafeAreaView
+			style={{
+				flex: 1,
+			}}
+		>
+			<View
+				style={{ flex: 1, backgroundColor: COLORS.primary, paddingTop: 30 }}
+			>
+				{renderNav()}
+				<StatusBar barStyle="light-content" backgroundColor="#197f7f" />
+				{renderSearch()}
+
+				{renderActivityIndicator()}
+				{/* Display all users from the database Except from current user */}
+
+				<FlatList
+					data={filteredFriends}
+					keyExtractor={({ item }, index) => index}
+					ItemSeparatorComponent={ItemSeparatorView}
+					renderItem={ItemViewFriends}
+				/>
+			</View>
+		</SafeAreaView>
+	);
+}
+const styles = StyleSheet.create({
+	itemStyle: {
+		padding: 15,
+	},
+	textInputStyle: {
+		height: 50,
+		borderWidth: 1,
+		paddingLeft: 20,
+		margin: 5,
+		borderColor: "#009688",
+		backgroundColor: "white",
+	},
+});
+export default FriendsScreen;
+
+
+from django.urls import path
+
+from friend.views import(
+	all_notifications,
+	create_friends_list,
+	get_token,
+	send_friend_request,
+	friend_requests,
+	accept_friend_request,
+	remove_friend,
+	decline_friend_request,
+	cancel_friend_request,
+	CheckMutualFriends,
+    AllFriendRequest,
+    AllFriendList,
+    friends_list,
+	store_notification_token,
+    get_user,
+    remove_notification_token,
+    FriendsData,
+    SearchUser
+)
+
+app_name = 'friend'
+
+urlpatterns = [
+	path('mutual_friend_list/<int:user_id>/<int:this_user_id>/', CheckMutualFriends, name='list'),
+	path('friend_remove/<int:user_id>/', remove_friend, name='remove-friend'),
+    path('send_friend_request/', send_friend_request, name='friend-request'),
+    path('friend_request_cancel/<int:user_id>/', cancel_friend_request, name='friend-request-cancel'),
+    path('friend_requests/<int:user_id>/', friend_requests, name='friend-requests'),
+    path('friend_request_accept/<int:receiver_user_id>/<friend_request_id>/', accept_friend_request, name='friend-request-accept'),
+    path('friend_request_decline/<int:receiver_user_id>/<friend_request_id>/', decline_friend_request, name='friend-request-decline'),
+    path('friend_request_all/', AllFriendRequest, name='friend-request-all'),
+    path('friend_list_all/', AllFriendList, name='friend-list-all'),
+    path('friend_list/<int:user_id>/', friends_list, name='friend-list'),
+    path('create_friend_list/<int:user_id>/', create_friends_list, name='create-friend-list'),
+    path('store_Notification_token/<int:user_id>/<receivedToken>/', store_notification_token, name='store-token'),
+    path('remove_Notification_token/<int:user_id>/<receivedToken>/', remove_notification_token, name='remove-token'),
+    path('get_Notification_token/<int:user_id>/', get_token, name='get-token'),
+    path('all_Notification_tokens/', all_notifications, name='all-token'),
+    path('get_user_detail/<int:user_id>/', get_user, name='get-user'),
+    path('friends_data/<int:user_id>/', FriendsData, name='friends_data'),
+    path('search/<int:user_id>/', SearchUser, name='search'),
+]
+
+
+
+
+
+	function renderChart() {
+		let chartData = sumScore;
+		let colorScales = ["tomato", "orange", "gold", "cyan", "navy"];
+		let totalExpenseCount = sumScore.reduce(
+			(a, b) => a + (b.numberScore || 0),
+			0
+		);
+
+		console.log("Check Chart");
+		console.log(chartData);
+
+		if (Platform.OS == "ios") {
+			return (
+				<View style={{ alignItems: "center", justifyContent: "center" }}>
+					<VictoryPie
+						data={chartData}
+						labels={(datum) => `${datum.y}`}
+						radius={({ datum }) =>
+							selectedCategory && selectedCategory.name == datum.name
+								? SIZES.width * 0.4
+								: SIZES.width * 0.4 - 10
+						}
+						innerRadius={70}
+						labelRadius={({ innerRadius }) =>
+							(SIZES.width * 0.4 + innerRadius) / 2.5
+						}
+						style={{
+							labels: { fill: "white", ...FONTS.body3 },
+							parent: {
+								...styles.shadow,
+							},
+						}}
+						width={SIZES.width * 0.8}
+						height={SIZES.width * 0.8}
+						colorScale={colorScales}
+						events={[
+							{
+								target: "data",
+								eventHandlers: {
+									onPress: () => {
+										return [
+											{
+												target: "labels",
+												mutation: (props) => {
+													let categoryName = chartData[props.index].name;
+													setSelectCategoryByName(categoryName);
+												},
+											},
+										];
+									},
+								},
+							},
+						]}
+					/>
+
+					<View style={{ position: "absolute", top: "42%", left: "42%" }}>
+						<Text style={{ ...FONTS.h1, textAlign: "center" }}>
+							{totalExpenseCount}
+						</Text>
+						<Text style={{ ...FONTS.body3, textAlign: "center" }}>
+							Expenses
+						</Text>
+					</View>
+				</View>
+			);
+		} else {
+			// Android workaround by wrapping VictoryPie with SVG
+			return (
+				<View style={{ alignItems: "center", justifyContent: "center" }}>
+					<Svg
+						width={SIZES.width}
+						height={SIZES.width}
+						style={{ width: "100%", height: "auto" }}
+					>
+						<VictoryPie
+							standalone={false} // Android workaround
+							data={chartData}
+							labels={(datum) => `${datum.y}`}
+							radius={({ datum }) =>
+								selectedCategory && selectedCategory.name == datum.name
+									? SIZES.width * 0.4
+									: SIZES.width * 0.4 - 10
+							}
+							innerRadius={70}
+							labelRadius={({ innerRadius }) =>
+								(SIZES.width * 0.4 + innerRadius) / 2.5
+							}
+							style={{
+								labels: { fill: "white", ...FONTS.body3 },
+								parent: {
+									...styles.shadow,
+								},
+							}}
+							width={SIZES.width}
+							height={SIZES.width}
+							colorScale={colorScales}
+							events={[
+								{
+									target: "data",
+									eventHandlers: {
+										onPress: () => {
+											return [
+												{
+													target: "labels",
+													mutation: (props) => {
+														let categoryName = chartData[props.index].name;
+														setSelectCategoryByName(categoryName);
+													},
+												},
+											];
+										},
+									},
+								},
+							]}
+						/>
+					</Svg>
+					<View style={{ position: "absolute", top: "42%", left: "42%" }}>
+						<Text style={{ ...FONTS.h1, textAlign: "center" }}>
+							{totalExpenseCount}
+						</Text>
+						<Text style={{ ...FONTS.body3, textAlign: "center" }}>
+							Expenses
+						</Text>
+					</View>
+				</View>
+			);
+		}
+	}
